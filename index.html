@@ -209,7 +209,11 @@
 var ADMIN_EMAIL='Vitaliy.krischyk@gmail.com'; // куди йдуть заявки
 // Матчі: додавайте рядки у такому форматі:
 // {date:'2026-12-05', tournament:'Назва турніру', team:'Mayak 12', home:'Маяк', away:'Суперник', score:'5:3', status:'finished'}  // status: 'planned' або 'finished'
-var MATCHES=[];
+var MATCHES=[
+ {date:'2026-12-12',time:'13:10',tournament:'Кубок Карпат',home:'Mayak',away:'Everstrong',status:'planned'},
+ {date:'2026-12-12',time:'13:40',tournament:'Кубок Карпат',home:'Mayak',away:'Alive Palanok',status:'planned'},
+ {date:'2026-12-12',time:'17:00',tournament:'Кубок Карпат',home:'Mayak',away:'Solva',status:'planned'}
+];
 /* ================================ */
 var SCHEDULE=[
  {d:'Понеділок',n:'Планування тренувального тижня'},
@@ -233,10 +237,11 @@ $('chips').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;[].f
 $('galleryToggle').onclick=function(){var open=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',open);$('gal').classList.toggle('expanded',open);$('chips').hidden=!open;this.textContent=open?'Сховати бібліотеку':'Дивитися більше';if(!open){[].forEach.call($('chips').children,function(x){x.setAttribute('aria-pressed',x.dataset.c=='all')});filterPhotos('all');}};
 var tab='planned';
 function render(){
-  var L=MATCHES.filter(function(m){return m.status==tab}).sort(function(a,b){return tab=='planned'?(a.date>b.date?1:-1):(a.date<b.date?1:-1)});
+  var L=MATCHES.filter(function(m){return m.status==tab}).sort(function(a,b){return tab=='planned'?(a.date+a.time>b.date+b.time?1:-1):(a.date+a.time<b.date+b.time?1:-1)});
   $('games').innerHTML=L.length?L.map(function(m){
-    var dt=new Date(m.date+'T12:00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
-    return '<div class="game '+(m.status=='planned'?'pl':'')+'"><small>'+dt+'</small><span><b>'+m.home+'</b> — '+m.away+'<small>'+m.tournament+(m.team?' · команда «Маяка»: '+m.team:'')+'</small></span><span class="sc">'+(m.status=='planned'?'запланований':m.score)+'</span></div>';
+    var date=new Date(m.date+'T12:00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+    var extra='<div class="match-more"><dl><dt>Турнір</dt><dd>'+m.tournament+'</dd><dt>Дата</dt><dd>'+date+'</dd><dt>Початок</dt><dd>'+m.time+'</dd><dt>Суперник</dt><dd>'+m.away+'</dd><dt>Місце проведення</dt><dd>м. Свалява</dd></dl></div>';
+    return '<details class="game match-card '+(m.status=='planned'?'pl':'')+'"><summary class="match-summary"><span class="game-when"><small>'+date+'</small><b>'+m.time+'</b></span><span><b>'+m.home+'</b> — '+m.away+'<small>'+m.tournament+'</small></span><span class="sc">'+(m.status=='planned'?'Деталі':m.score)+'</span></summary>'+extra+'</details>';
   }).join(''):'<p class="empty">'+(tab=='planned'?'Майбутні матчі з’являться тут, коли адміністратор їх додасть.':'Результати завершених матчів з’являться тут, коли адміністратор їх додасть.')+'</p>';
 }
 document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;tab=b.dataset.t;
